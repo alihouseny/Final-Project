@@ -504,14 +504,19 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
 
 .product-card-image {
   position: relative;
-  background: var(--surface-2);
-  aspect-ratio: 1;
+  background: #f8f7f5;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .product-card-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  padding: 12px;
   transition: transform .4s ease;
 }
 .product-card:hover .product-card-image img { transform: scale(1.06); }
@@ -520,10 +525,24 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
   width: 100%;
   height: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 3rem;
-  color: #c4b9ab;
+  gap: 10px;
+  background: linear-gradient(135deg, #f3f0eb 0%, #e8e2d9 100%);
+}
+.product-placeholder svg {
+  width: 56px;
+  height: 56px;
+  opacity: 0.35;
+  color: #8a7f75;
+}
+.product-placeholder span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #b0a89c;
 }
 
 .product-badges {
@@ -646,7 +665,7 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
 .product-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
 .product-gallery { position: sticky; top: 100px; }
 .gallery-main {
-  background: var(--surface-2);
+  background: #f8f7f5;
   border-radius: var(--radius-lg);
   overflow: hidden;
   aspect-ratio: 1;
@@ -654,8 +673,12 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
   align-items: center;
   justify-content: center;
   margin-bottom: 16px;
-  font-size: 5rem;
-  color: #c4b9ab;
+}
+.gallery-main img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 20px;
 }
 .gallery-thumbs { display: flex; gap: 12px; }
 .gallery-thumb {
@@ -669,9 +692,13 @@ select.form-control { appearance: none; background-image: url("data:image/svg+xm
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface-2);
-  font-size: 1.5rem;
-  color: #c4b9ab;
+  background: #f8f7f5;
+}
+.gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 4px;
 }
 .gallery-thumb.active { border-color: var(--accent); }
 .gallery-thumb:hover { border-color: var(--accent); }
