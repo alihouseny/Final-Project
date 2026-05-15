@@ -15,6 +15,18 @@ if ($action === 'delete' && isset($_GET['id'])) {
 // Save (add/edit)
 if ($_POST && isset($_POST['save_product'])) {
     $id = (int)($_POST['id'] ?? 0);
+    
+    // --- كود معالجة رفع الصورة ---
+    $image_name = $_POST['existing_image'] ?? ''; 
+    if (isset($_FILES['product_image']) && $_FILES['product_image']['error'] == 0) {
+        $upload_dir = '../uploads/products/';
+        if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true); // إنشاء المجلد لو مش موجود
+        
+        $ext = pathinfo($_FILES['product_image']['name'], PATHINFO_EXTENSION);
+        $image_name = time() . '_' . uniqid() . '.' . $ext;
+        move_uploaded_file($_FILES['product_image']['tmp_name'], $upload_dir . $image_name);
+    }
+
     $data = [
         sanitize($_POST['name']),
         slugify($_POST['name'] . ($id ? '-'.$id : '-'.time())),
@@ -28,12 +40,13 @@ if ($_POST && isset($_POST['save_product'])) {
         sanitize($_POST['tags'] ?? ''),
         !empty($_POST['is_featured']) ? 1 : 0,
         !empty($_POST['is_active']) ? 1 : 0,
+        $image_name // العمود الجديد للصورة
     ];
+
     if ($id) {
-        $db->prepare("UPDATE products SET name=?,slug=?,description=?,short_description=?,price=?,sale_price=?,sku=?,stock=?,category_id=?,tags=?,is_featured=?,is_active=? WHERE id=?")->execute([...$data, $id]);
+        $db->prepare("UPDATE products SET name=?,slug=?,description=?,short_description=?,price=?,sale_price=?,sku=?,stock=?,category_id=?,tags=?,is_featured=?,is_active=?, image=? WHERE id=?")->execute([...$data, $id]);
     } else {
-        $db->prepare("INSERT INTO products (name,slug,description,short_description,price,sale_price,sku,stock,category_id,tags,is_featured,is_active) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")->execute($data);
-        $id = $db->lastInsertId();
+        $db->prepare("INSERT INTO products (name,slug,description,short_description,price,sale_price,sku,stock,category_id,tags,is_featured,is_active, image) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")->execute($data);
     }
     header('Location: products.php?msg=saved'); exit;
 }
@@ -68,53 +81,60 @@ $msg = $_GET['msg'] ?? '';
 <title>Products — Admin</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<!-- تغيير الأيقونة هنا -->
+<link rel="icon" type="image/png" href="images/logo.png"> 
+
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{--primary:#1a1a2e;--accent:#e63946;--border:#e5e7eb;--muted:#6b7280;--font:'DM Sans',sans-serif}
 body{font-family:var(--font);background:#f8f9fa;display:flex;min-height:100vh}
+/* Sidebar & Layout */
 .admin-sidebar{width:240px;background:var(--primary);position:fixed;top:0;left:0;bottom:0;overflow-y:auto}
 .sidebar-logo{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
 .sidebar-logo a{font-size:1.3rem;font-weight:800;color:#fff;text-decoration:none}
 .sidebar-logo a span{color:#e63946}
-.sidebar-nav{padding:16px 12px}
+.sidebar-nav{padding:166px 12px; padding-top: 20px;}
 .sidebar-link{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:8px;color:rgba(255,255,255,.7);font-size:.875rem;font-weight:500;text-decoration:none;transition:all .2s;margin-bottom:2px}
 .sidebar-link:hover,.sidebar-link.active{background:rgba(255,255,255,.1);color:#fff}
 .sidebar-link.active{background:var(--accent)}
-.sidebar-link i{width:18px;text-align:center}
+.sidebar-main{margin-left:240px;flex:1; width: calc(100% - 240px);}
 .admin-main{margin-left:240px;flex:1}
 .topbar{background:#fff;border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
 .topbar h2{font-size:1.1rem;font-weight:700}
 .content{padding:28px}
+/* Buttons & UI */
 .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-weight:600;font-size:.8rem;cursor:pointer;border:1.5px solid transparent;transition:all .2s;font-family:var(--font);text-decoration:none}
-.btn-sm{padding:6px 12px;font-size:.75rem}
 .btn-primary{background:var(--accent);color:#fff;border-color:var(--accent)}
 .btn-outline{border-color:var(--border);color:#374151;background:#fff}
 .btn-danger{background:#ef4444;color:#fff;border-color:#ef4444}
 .card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:24px}
 table{width:100%;border-collapse:collapse}
-th{padding:12px 16px;text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--border);font-weight:700}
+th{padding:12px 16px;text-align:left;font-size:.72rem;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);font-weight:700}
 td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:.875rem;vertical-align:middle}
-tr:last-child td{border-bottom:none}
+/* Form Styles */
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .form-group{margin-bottom:16px}
 .form-label{display:block;font-size:.8rem;font-weight:600;margin-bottom:6px;color:#374151}
-.form-control{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--font);font-size:.875rem;outline:none;transition:all .2s}
+.form-control{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:var(--font);font-size:.875rem;outline:none}
 .form-control:focus{border-color:var(--accent)}
-textarea.form-control{resize:vertical;min-height:100px}
-select.form-control{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236b7280' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
-.flash-success{background:#d1fae5;color:#065f46;padding:12px 16px;border-radius:8px;margin-bottom:16px;font-size:.875rem;border:1px solid #a7f3d0}
-.toggle{position:relative;display:inline-block;width:44px;height:24px}
-.toggle input{opacity:0;width:0;height:0}
-.toggle-slider{position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:24px;transition:.3s}
-.toggle-slider:before{content:'';position:absolute;width:18px;height:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
-.toggle input:checked+.toggle-slider{background:var(--accent)}
-.toggle input:checked+.toggle-slider:before{transform:translateX(20px)}
-.pagination{display:flex;gap:6px;justify-content:center;margin-top:20px}
-.page-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--border);border-radius:8px;font-size:.8rem;font-weight:600;text-decoration:none;color:var(--muted)}
-.page-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+/* Header Responsive Style */
+.hero-header-preview {
+    width: 100%;
+    height: 300px;
+    background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('images/home-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin-bottom: 20px;
+}
 </style>
 </head>
 <body>
+
 <aside class="admin-sidebar">
   <div class="sidebar-logo"><a href="index.php">Shop<span>Nest</span></a></div>
   <nav class="sidebar-nav">
@@ -123,8 +143,6 @@ select.form-control{appearance:none;background-image:url("data:image/svg+xml,%3C
     <a href="products.php" class="sidebar-link active"><i class="fa fa-tag"></i> Products</a>
     <a href="categories.php" class="sidebar-link"><i class="fa fa-th-large"></i> Categories</a>
     <a href="users.php" class="sidebar-link"><i class="fa fa-users"></i> Users</a>
-    <a href="reviews.php" class="sidebar-link"><i class="fa fa-star"></i> Reviews</a>
-    <a href="coupons.php" class="sidebar-link"><i class="fa fa-percent"></i> Coupons</a>
   </nav>
 </aside>
 
@@ -138,38 +156,29 @@ select.form-control{appearance:none;background-image:url("data:image/svg+xml,%3C
   </div>
 
   <div class="content">
-    <?php if ($msg==='saved'): ?><div class="flash-success">✓ Product saved successfully!</div><?php endif; ?>
-    <?php if ($msg==='deleted'): ?><div class="flash-success">✓ Product deleted.</div><?php endif; ?>
+    <?php if ($msg==='saved'): ?><div class="flash-success" style="color: green; padding: 10px; background: #e7ffe7; border-radius: 8px; margin-bottom: 15px;">✓ Product saved successfully!</div><?php endif; ?>
 
     <?php if ($action === 'list'): ?>
-    <!-- Search -->
-    <form style="display:flex;gap:12px;margin-bottom:20px;" method="get">
-      <input type="text" name="s" class="form-control" placeholder="Search products…" value="<?= sanitize($search) ?>" style="max-width:320px;">
-      <button type="submit" class="btn btn-primary">Search</button>
-      <?php if($search): ?><a href="products.php" class="btn btn-outline">Clear</a><?php endif; ?>
-    </form>
-
     <div class="card">
       <table>
-        <thead><tr><th>Product</th><th>Category</th><th>Price</th><th>Sale</th><th>Stock</th><th>Featured</th><th>Rating</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Image</th><th>Product</th><th>Category</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
         <tbody>
         <?php foreach ($products as $p): ?>
         <tr>
           <td>
-            <div style="font-weight:600;font-size:.875rem;"><?= sanitize($p['name']) ?></div>
+            <img src="../uploads/products/<?= $p['image'] ?: 'default.png' ?>" style="width:50px; height:50px; object-fit:cover; border-radius:6px;">
+          </td>
+          <td>
+            <div style="font-weight:600;"><?= sanitize($p['name']) ?></div>
             <div style="font-size:.75rem;color:var(--muted);">SKU: <?= sanitize($p['sku']??'—') ?></div>
           </td>
-          <td style="font-size:.85rem;color:var(--muted);"><?= sanitize($p['cat_name']??'—') ?></td>
-          <td style="font-weight:600;"><?= formatPrice($p['price']) ?></td>
-          <td><?= $p['sale_price']?'<span style="color:#16a34a;font-weight:600;">'.formatPrice($p['sale_price']).'</span>':'<span style="color:var(--muted);">—</span>' ?></td>
-          <td><span style="font-weight:700;color:<?= $p['stock']<=5?'#ef4444':($p['stock']<=20?'#f59e0b':'#16a34a') ?>;"><?= $p['stock'] ?></span></td>
-          <td><?= $p['is_featured']?'⭐':'—' ?></td>
-          <td>⭐ <?= number_format($p['rating'],1) ?> (<?= $p['review_count'] ?>)</td>
+          <td><?= sanitize($p['cat_name']??'—') ?></td>
+          <td><?= formatPrice($p['price']) ?></td>
+          <td><?= $p['stock'] ?></td>
           <td>
             <div style="display:flex;gap:6px;">
               <a href="products.php?action=edit&id=<?= $p['id'] ?>" class="btn btn-outline btn-sm"><i class="fa fa-edit"></i></a>
-              <a href="<?= SITE_URL ?>/product.php?slug=<?= $p['slug'] ?>" target="_blank" class="btn btn-outline btn-sm"><i class="fa fa-eye"></i></a>
-              <a href="products.php?action=delete&id=<?= $p['id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Delete this product?')"><i class="fa fa-trash"></i></a>
+              <a href="products.php?action=delete&id=<?= $p['id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Delete?')"><i class="fa fa-trash"></i></a>
             </div>
           </td>
         </tr>
@@ -178,40 +187,39 @@ select.form-control{appearance:none;background-image:url("data:image/svg+xml,%3C
       </table>
     </div>
 
-    <?php if ($totalPages>1): ?>
-    <div class="pagination">
-      <?php for($i=1;$i<=$totalPages;$i++): ?>
-        <a href="?<?= http_build_query(array_merge($_GET,['page'=>$i])) ?>" class="page-btn <?= $i==$page?'active':'' ?>"><?= $i ?></a>
-      <?php endfor; ?>
-    </div>
-    <?php endif; ?>
-
     <?php else: /* Add / Edit form */ ?>
-    <form method="post">
+    <!-- تم إضافة enctype لرفع الملفات -->
+    <form method="post" enctype="multipart/form-data">
       <input type="hidden" name="id" value="<?= $editing['id'] ?? '' ?>">
+      <input type="hidden" name="existing_image" value="<?= $editing['image'] ?? '' ?>">
+      
       <div class="card" style="padding:28px;">
-        <h3 style="margin-bottom:24px;">Basic Information</h3>
+        <h3 style="margin-bottom:24px;">Product Details</h3>
+        
         <div class="form-row">
+          <div class="form-group" style="grid-column:1/-1;">
+            <label class="form-label">Product Image *</label>
+            <?php if(!empty($editing['image'])): ?>
+                <img src="../uploads/products/<?= $editing['image'] ?>" width="100" style="margin-bottom:10px; border-radius:8px; display:block;">
+            <?php endif; ?>
+            <input type="file" name="product_image" class="form-control" accept="image/*" <?= $editing?'':'required' ?>>
+          </div>
+
           <div class="form-group" style="grid-column:1/-1;">
             <label class="form-label">Product Name *</label>
             <input type="text" name="name" class="form-control" required value="<?= sanitize($editing['name']??'') ?>">
           </div>
+
           <div class="form-group">
             <label class="form-label">Price ($) *</label>
             <input type="number" name="price" class="form-control" step="0.01" required value="<?= $editing['price']??'' ?>">
           </div>
-          <div class="form-group">
-            <label class="form-label">Sale Price ($) — leave blank for no sale</label>
-            <input type="number" name="sale_price" class="form-control" step="0.01" value="<?= $editing['sale_price']??'' ?>">
-          </div>
-          <div class="form-group">
-            <label class="form-label">SKU</label>
-            <input type="text" name="sku" class="form-control" value="<?= sanitize($editing['sku']??'') ?>">
-          </div>
+          
           <div class="form-group">
             <label class="form-label">Stock Quantity *</label>
             <input type="number" name="stock" class="form-control" required value="<?= $editing['stock']??0 ?>">
           </div>
+
           <div class="form-group">
             <label class="form-label">Category</label>
             <select name="category_id" class="form-control">
@@ -221,35 +229,27 @@ select.form-control{appearance:none;background-image:url("data:image/svg+xml,%3C
               <?php endforeach; ?>
             </select>
           </div>
+
           <div class="form-group">
-            <label class="form-label">Tags (comma-separated)</label>
-            <input type="text" name="tags" class="form-control" placeholder="e.g. wireless, audio, premium" value="<?= sanitize($editing['tags']??'') ?>">
+            <label class="form-label">SKU</label>
+            <input type="text" name="sku" class="form-control" value="<?= sanitize($editing['sku']??'') ?>">
           </div>
-          <div class="form-group" style="grid-column:1/-1;">
-            <label class="form-label">Short Description</label>
-            <input type="text" name="short_description" class="form-control" value="<?= sanitize($editing['short_description']??'') ?>">
-          </div>
+
           <div class="form-group" style="grid-column:1/-1;">
             <label class="form-label">Full Description</label>
-            <textarea name="description" class="form-control" rows="6"><?= sanitize($editing['description']??'') ?></textarea>
+            <textarea name="description" class="form-control" rows="4"><?= sanitize($editing['description']??'') ?></textarea>
           </div>
         </div>
 
-        <div style="display:flex;gap:32px;margin-top:8px;">
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-            <label class="toggle"><input type="checkbox" name="is_featured" value="1" <?= !empty($editing['is_featured'])?'checked':'' ?>><span class="toggle-slider"></span></label>
-            <span style="font-size:.875rem;font-weight:600;">Featured Product</span>
-          </label>
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-            <label class="toggle"><input type="checkbox" name="is_active" value="1" <?= ($editing['is_active']??1)?'checked':'' ?>><span class="toggle-slider"></span></label>
-            <span style="font-size:.875rem;font-weight:600;">Active (visible in store)</span>
-          </label>
+        <div style="display:flex;gap:20px;margin-top:15px;">
+           <label><input type="checkbox" name="is_featured" value="1" <?= !empty($editing['is_featured'])?'checked':'' ?>> Featured</label>
+           <label><input type="checkbox" name="is_active" value="1" <?= ($editing['is_active']??1)?'checked':'' ?>> Active</label>
         </div>
       </div>
 
       <div style="display:flex;gap:12px;">
-        <button type="submit" name="save_product" class="btn btn-primary btn-lg"><i class="fa fa-save"></i> Save Product</button>
-        <a href="products.php" class="btn btn-outline btn-lg">Cancel</a>
+        <button type="submit" name="save_product" class="btn btn-primary"><i class="fa fa-save"></i> Save Product</button>
+        <a href="products.php" class="btn btn-outline">Cancel</a>
       </div>
     </form>
     <?php endif; ?>

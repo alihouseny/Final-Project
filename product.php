@@ -74,7 +74,7 @@ require_once 'includes/header.php';
       <div class="product-gallery">
         <div class="gallery-main" id="galleryMain">
           <?php if ($product['image']): ?>
-            <img src="<?= SITE_URL ?>/images/<?= sanitize($product['image']) ?>" alt="<?= sanitize($product['name']) ?>" style="width:100%;height:100%;object-fit:cover;">
+            <img src="<?= SITE_URL ?>/uploads/products/<?= sanitize($product['image']) ?>" alt="<?= sanitize($product['name']) ?>" style="width:100%;height:100%;object-fit:cover;">
           <?php else: ?>
             <span style="font-size:5rem;">🛍️</span>
           <?php endif; ?>
@@ -82,7 +82,7 @@ require_once 'includes/header.php';
         <div class="gallery-thumbs">
           <div class="gallery-thumb active">
             <?php if ($product['image']): ?>
-              <img src="<?= SITE_URL ?>/images/<?= sanitize($product['image']) ?>" alt="" style="width:100%;height:100%;object-fit:cover;">
+              <img src="<?= SITE_URL ?>/uploads/products/<?= sanitize($product['image']) ?>" alt="" style="width:100%;height:100%;object-fit:cover;">
             <?php else: ?>
               🛍️
             <?php endif; ?>

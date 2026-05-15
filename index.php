@@ -11,103 +11,24 @@ $onSale      = $db->query("SELECT p.*, c.name as cat_name FROM products p LEFT J
 <!-- Hero -->
 <!-- Hero -->
 
-
 <section class="hero" style="
   position:relative;
-  min-height:600px;
+  min-height: 80vh; /* يغطي 80% من طول الشاشة */
   display:flex;
   align-items:center;
+  justify-content:center;
   overflow:hidden;
-  padding:0;
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('<?= SITE_URL ?>/images/hero.jpg') no-repeat;
+  background-size: cover;      /* أهم خاصية لجعل الصورة تغطي المساحة بالكامل */
+  background-position: center; /* لتوسيط الصورة */
+  background-attachment: fixed; /* اختياري: يعطي تأثير بارالاكس جميل */
 ">
-  <!-- Background Image -->
-  <div style="
-    position:absolute;
-    inset:0;
-    z-index:0;
-  ">
-    <img src="<?= SITE_URL ?>/images/hero.jpg"
-         alt="Hero"
-         style="
-           width:100%;
-           height:100%;
-           object-fit:cover;
-           object-position:center;
-         ">
-    <!-- Dark Overlay -->
-    <div style="
-      position:absolute;
-      inset:0;
-      background:linear-gradient(
-        to right,
-        rgba(10,10,10,0.92) 0%,
-        rgba(10,10,10,0.75) 50%,
-        rgba(10,10,10,0.3)  100%
-      );
-    "></div>
-  </div>
-
-  <!-- Content -->
-  <div class="container" style="position:relative;z-index:1;padding:100px 28px;">
-    <div style="max-width:600px;">
-
-      <div class="hero-badge">✨ New Season Collection</div>
-
-      <h1 style="
-        font-family:var(--font-display);
-        font-size:clamp(2.5rem,5vw,4rem);
-        color:#fff;
-        margin:16px 0 20px;
-        line-height:1.15;
-      ">
-        Discover <em style="color:#f4a261;font-style:normal;">Extraordinary</em> Products
-      </h1>
-
-      <p style="
-        color:rgba(255,255,255,0.75);
-        font-size:1.1rem;
-        margin-bottom:36px;
-        max-width:480px;
-        line-height:1.7;
-      ">
-        Shop the latest trends across electronics, fashion, home & more — curated just for you.
-      </p>
-
-      <div class="hero-ctas">
-        <a href="<?= SITE_URL ?>/shop.php" class="btn btn-primary btn-lg">
-          <i class="fa fa-shopping-bag"></i> Shop Now
-        </a>
-        <a href="<?= SITE_URL ?>/shop.php?sale=1" class="btn btn-lg" style="
-          background:rgba(255,255,255,0.12);
-          color:#fff;
-          border:2px solid rgba(255,255,255,0.3);
-          backdrop-filter:blur(8px);
-        ">
-          <i class="fa fa-tag"></i> View Sale
-        </a>
-      </div>
-
-      <div class="hero-stats" style="margin-top:52px;">
-        <div>
-          <div class="hero-stat-num" style="color:#fff;">10K+</div>
-          <div class="hero-stat-label">PRODUCTS</div>
-        </div>
-        <div style="width:1px;background:rgba(255,255,255,0.15);"></div>
-        <div>
-          <div class="hero-stat-num" style="color:#fff;">50K+</div>
-          <div class="hero-stat-label">HAPPY CUSTOMERS</div>
-        </div>
-        <div style="width:1px;background:rgba(255,255,255,0.15);"></div>
-        <div>
-          <div class="hero-stat-num" style="color:#fff;">4.9★</div>
-          <div class="hero-stat-label">AVERAGE RATING</div>
-        </div>
-      </div>
-
-    </div>
+  <div class="container" style="position:relative; z-index:2; text-align:center; color:white;">
+    <h1 style="font-size: 3.5rem; font-weight: 800; margin-bottom: 20px;">Welcome to Our Store</h1>
+    <p style="font-size: 1.2rem; margin-bottom: 30px;">Discover the best deals on your favorite products</p>
+    <a href="shop.php" class="btn btn-primary btn-lg">Shop Now</a>
   </div>
 </section>
-
 <!-- Category Strip -->
 <section class="section-sm category-strip">
   <div class="container">

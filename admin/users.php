@@ -57,6 +57,7 @@ $newThisMonth  = $db->query("SELECT COUNT(*) FROM users WHERE MONTH(created_at)=
 <meta charset="UTF-8"><title>Users — ShopNest Admin</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="icon" type="image/png" href="images/logo.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--accent:#e63946;--border:#e5e7eb;--muted:#6b7280;--primary:#1a1a2e}

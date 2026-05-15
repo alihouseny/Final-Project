@@ -150,7 +150,7 @@ if (!function_exists('productCard')) {
 <div class="product-card <?= $p['stock'] == 0 ? 'out-of-stock' : '' ?>">
   <div class="product-card-image">
     <?php if ($p['image']): ?>
-      <img src="<?= SITE_URL ?>/images/<?= htmlspecialchars($p['image'],ENT_QUOTES,'UTF-8') ?>" alt="<?= htmlspecialchars($p['name'],ENT_QUOTES,'UTF-8') ?>" loading="lazy">
+      <img src="<?= SITE_URL ?>/uploads/products/<?= htmlspecialchars($p['image'],ENT_QUOTES,'UTF-8') ?>" alt="<?= htmlspecialchars($p['name'],ENT_QUOTES,'UTF-8') ?>" loading="lazy">
     <?php else: ?>
       <div class="product-placeholder">🛍️</div>
     <?php endif; ?>

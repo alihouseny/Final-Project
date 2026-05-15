@@ -25,7 +25,7 @@ require_once 'includes/header.php';
   ?>
   <div class="product-card" data-wishlist-item>
     <div class="product-card-image">
-      <?php if($p['image']): ?><img src="<?= SITE_URL ?>/images/<?= sanitize($p['image']) ?>" alt="" loading="lazy"><?php else: ?><div class="product-placeholder">🛍️</div><?php endif; ?>
+      <?php if($p['image']): ?><img src="<?= SITE_URL ?>/uploads/products/<?= sanitize($p['image']) ?>" alt="" loading="lazy"><?php else: ?><div class="product-placeholder">🛍️</div><?php endif; ?>
       <div class="product-badges"><?php if($isOnSale): ?><span class="product-badge badge-sale">-<?=$d?>%</span><?php endif; ?></div>
       <div class="product-actions" style="opacity:1;transform:none;">
         <button class="product-action-btn wishlisted" data-action="wishlist" data-id="<?=$p['id']?>" data-removeonunwish="1" title="Remove from wishlist"><i class="fa fa-heart"></i></button>
