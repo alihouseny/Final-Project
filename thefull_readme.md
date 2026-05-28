@@ -231,7 +231,7 @@ The database comes pre-loaded with 10 sample products across 6 categories:
 
 ## 📝 License
 
-This project is open-source and free to use for personal and commercial projects.
+This project is     
 
 ---
 
