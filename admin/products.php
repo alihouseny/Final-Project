@@ -4,7 +4,7 @@ requireAdmin();
 $db = getDB();
 $categories = $db->query("SELECT * FROM categories ORDER BY name")->fetchAll();
 $action = $_GET['action'] ?? 'list';
-$msg = '';
+$msg = $_GET['msg'] ?? '';
 
 // Delete
 if ($action === 'delete' && isset($_GET['id'])) {
@@ -27,6 +27,11 @@ if ($_POST && isset($_POST['save_product'])) {
         move_uploaded_file($_FILES['product_image']['tmp_name'], $upload_dir . $image_name);
     }
 
+    // FIX 1: Store empty SKU as NULL so multiple products without a SKU
+    //         don't collide on the UNIQUE constraint (MySQL allows many NULLs).
+    $skuRaw = trim($_POST['sku'] ?? '');
+    $sku    = $skuRaw !== '' ? sanitize($skuRaw) : null;
+
     $data = [
         sanitize($_POST['name']),
         slugify($_POST['name'] . ($id ? '-'.$id : '-'.time())),
@@ -34,21 +39,33 @@ if ($_POST && isset($_POST['save_product'])) {
         sanitize($_POST['short_description'] ?? ''),
         (float)$_POST['price'],
         !empty($_POST['sale_price']) ? (float)$_POST['sale_price'] : null,
-        sanitize($_POST['sku'] ?? ''),
+        $sku,   // NULL when blank
         (int)($_POST['stock'] ?? 0),
         (int)($_POST['category_id'] ?? 0) ?: null,
         sanitize($_POST['tags'] ?? ''),
         !empty($_POST['is_featured']) ? 1 : 0,
         !empty($_POST['is_active']) ? 1 : 0,
-        $image_name // العمود الجديد للصورة
+        $image_name
     ];
 
-    if ($id) {
-        $db->prepare("UPDATE products SET name=?,slug=?,description=?,short_description=?,price=?,sale_price=?,sku=?,stock=?,category_id=?,tags=?,is_featured=?,is_active=?, image=? WHERE id=?")->execute([...$data, $id]);
-    } else {
-        $db->prepare("INSERT INTO products (name,slug,description,short_description,price,sale_price,sku,stock,category_id,tags,is_featured,is_active, image) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")->execute($data);
+    // FIX 2: Catch duplicate-SKU (and duplicate-slug) violations instead of
+    //         letting PHP throw a fatal error. SQLSTATE 23000 = integrity
+    //         constraint violation; MySQL error 1062 = duplicate entry.
+    try {
+        if ($id) {
+            $db->prepare("UPDATE products SET name=?,slug=?,description=?,short_description=?,price=?,sale_price=?,sku=?,stock=?,category_id=?,tags=?,is_featured=?,is_active=?, image=? WHERE id=?")->execute([...$data, $id]);
+        } else {
+            $db->prepare("INSERT INTO products (name,slug,description,short_description,price,sale_price,sku,stock,category_id,tags,is_featured,is_active, image) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")->execute($data);
+        }
+        header('Location: products.php?msg=saved'); exit;
+    } catch (\PDOException $e) {
+        // 23000 = Integrity constraint violation (covers duplicate entry)
+        if ($e->getCode() === '23000') {
+            $msg = 'error_sku'; // show friendly message below
+        } else {
+            throw $e; // re-throw unexpected DB errors
+        }
     }
-    header('Location: products.php?msg=saved'); exit;
 }
 
 // Edit form data
@@ -73,8 +90,6 @@ $total = $db->prepare("SELECT COUNT(*) FROM products p LEFT JOIN categories c ON
 $total->execute($params);
 $total = $total->fetchColumn();
 $totalPages = ceil($total/$perPage);
-
-$msg = $_GET['msg'] ?? '';
 ?>
 <!DOCTYPE html><html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -156,7 +171,13 @@ td{padding:12px 16px;border-bottom:1px solid var(--border);font-size:.875rem;ver
   </div>
 
   <div class="content">
-    <?php if ($msg==='saved'): ?><div class="flash-success" style="color: green; padding: 10px; background: #e7ffe7; border-radius: 8px; margin-bottom: 15px;">✓ Product saved successfully!</div><?php endif; ?>
+    <?php if ($msg==='saved'): ?>
+      <div style="color:green;padding:10px;background:#e7ffe7;border-radius:8px;margin-bottom:15px;">✓ Product saved successfully!</div>
+    <?php elseif ($msg==='error_sku'): ?>
+      <div style="color:#b91c1c;padding:10px;background:#fee2e2;border-radius:8px;margin-bottom:15px;">
+        ✗ That SKU is already used by another product. Please choose a unique SKU, or leave the field blank.
+      </div>
+    <?php endif; ?>
 
     <?php if ($action === 'list'): ?>
     <div class="card">

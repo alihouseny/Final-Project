@@ -110,7 +110,7 @@ const CartDrawer = {
         <div class="cart-drawer-item">
           <div class="cart-item-img">
             ${item.image
-              ? `<img src="${SITE_BASE}/images/${item.image}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" loading="lazy">`
+              ? `<img src="${SITE_BASE}/uploads/products/${item.image}" style="width:100%;height:100%;object-fit:cover;border-radius:6px;" loading="lazy">`
               : '🛍️'}
           </div>
           <div class="cart-item-info">
