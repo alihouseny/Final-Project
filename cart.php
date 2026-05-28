@@ -43,7 +43,7 @@ $total = $subtotal - $discountAmt + $tax + $shipping;
                 <div class="cart-product">
                   <div class="cart-product-img">
                     <?php if ($item['image']): ?>
-                      <img src="<?= SITE_URL ?>/images/<?= sanitize($item['image']) ?>" alt="" style="width:100%;height:100%;object-fit:cover;">
+                      <img src="<?= SITE_URL ?>/uploads/products/<?= sanitize($item['image']) ?>" alt="" style="width:100%;height:100%;object-fit:cover;">
                     <?php else: ?>
                       🛍️
                     <?php endif; ?>

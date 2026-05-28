@@ -134,7 +134,7 @@ $_SESSION['wa_notify'] = [
           <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);">
             <div style="width:48px;height:48px;background:var(--surface-3);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.2rem;overflow:hidden;">
               <?php if ($item['image']): ?>
-                <img src="<?= SITE_URL ?>/images/<?= sanitize($item['image']) ?>" style="width:100%;height:100%;object-fit:cover;">
+                <img src="<?= SITE_URL ?>/uploads/products/<?= sanitize($item['image']) ?>" style="width:100%;height:100%;object-fit:cover;">
               <?php else: ?>
                 🛍️
               <?php endif; ?>
